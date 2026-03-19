@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juni AI — Enterprise Voice & WhatsApp Receptionist for Medical Clinics</title>
+  <meta name="description" content="Juni AI is an ultra-fast, multilingual Voice & WhatsApp Receptionist that answers your clinic's phone 24/7. Book a live demo today." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       CSS RESET & CUSTOM PROPERTIES
+       ============================================================ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary: #0a0e17;
+      --bg-secondary: #0f1524;
+      --bg-card: rgba(255, 255, 255, 0.04);
+      --border-card: rgba(255, 255, 255, 0.08);
+      --text-primary: #f0f2f5;
+      --text-secondary: #8892a4;
+      --text-muted: #5a6478;
+      --accent-cyan: #00e5ff;
+      --accent-purple: #a855f7;
+      --accent-emerald: #10b981;
+      --accent-pink: #ec4899;
+      --gradient-primary: linear-gradient(135deg, #00e5ff 0%, #a855f7 100%);
+      --gradient-emerald: linear-gradient(135deg, #10b981 0%, #00e5ff 100%);
+      --gradient-hero: linear-gradient(135deg, #0a0e17 0%, #111827 50%, #0a0e17 100%);
+      --glass-bg: rgba(15, 21, 36, 0.6);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --section-padding: 100px 40px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+      --transition-base: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       AMBIENT BACKGROUND
+       ============================================================ */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.15;
+      animation: orbFloat 20s ease-in-out infinite alternate;
+    }
+
+    .ambient-orb--cyan {
+      width: 600px; height: 600px;
+      background: var(--accent-cyan);
+      top: -10%; left: -10%;
+      animation-delay: 0s;
+    }
+
+    .ambient-orb--purple {
+      width: 500px; height: 500px;
+      background: var(--accent-purple);
+      top: 40%; right: -10%;
+      animation-delay: -7s;
+    }
+
+    .ambient-orb--emerald {
+      width: 450px; height: 450px;
+      background: var(--accent-emerald);
+      bottom: -10%; left: 30%;
+      animation-delay: -14s;
+    }
+
+    @keyframes orbFloat {
+      0%   { transform: translate(0, 0) scale(1); }
+      33%  { transform: translate(60px, -40px) scale(1.1); }
+      66%  { transform: translate(-30px, 50px) scale(0.95); }
+      100% { transform: translate(20px, -20px) scale(1.05); }
+    }
+
+    /* noise overlay */
+    .ambient-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.5;
+    }
+
+    /* ============================================================
+       NAV DOT INDICATOR
+       ============================================================ */
+    .nav-dots {
+      position: fixed;
+      right: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .nav-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--text-muted);
+      background: transparent;
+      cursor: pointer;
+      transition: var(--transition-base);
+      position: relative;
+    }
+
+    .nav-dot::before {
+      content: attr(data-label);
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .nav-dot:hover::before { opacity: 1; }
+
+    .nav-dot.active {
+      border-color: var(--accent-cyan);
+      background: var(--accent-cyan);
+      box-shadow: 0 0 12px var(--accent-cyan);
+    }
+
+    /* ============================================================
+       SECTION BASE
+       ============================================================ */
+    .slide {
+      min-height: 100vh;
+      scroll-snap-align: start;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--section-padding);
+      position: relative;
+      z-index: 1;
+    }
+
+    .slide__inner {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ============================================================
+       GLASS CARD
+       ============================================================ */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(1.2);
+      -webkit-backdrop-filter: blur(20px) saturate(1.2);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* ============================================================
+       SCROLL-REVEAL ANIMATION
+       ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.12s; }
+    .reveal-delay-2 { transition-delay: 0.24s; }
+    .reveal-delay-3 { transition-delay: 0.36s; }
+    .reveal-delay-4 { transition-delay: 0.48s; }
+    .reveal-delay-5 { transition-delay: 0.6s; }
+
+    /* ============================================================
+       BADGE COMPONENT
+       ============================================================ */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .badge--cyan  { background: rgba(0, 229, 255, 0.1); color: var(--accent-cyan); border: 1px solid rgba(0, 229, 255, 0.2); }
+    .badge--purple { background: rgba(168, 85, 247, 0.1); color: var(--accent-purple); border: 1px solid rgba(168, 85, 247, 0.2); }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      border-radius: 999px;
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition-base);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn--primary {
+      background: var(--gradient-primary);
+      color: #fff;
+      box-shadow: 0 4px 24px rgba(0, 229, 255, 0.25),
+                  0 2px 8px rgba(168, 85, 247, 0.15);
+    }
+
+    .btn--primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0, 229, 255, 0.35),
+                  0 4px 12px rgba(168, 85, 247, 0.25);
+    }
+
+    .btn--primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .btn--primary:hover::after { opacity: 1; }
+
+    .btn--outline {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--glass-border);
+    }
+
+    .btn--outline:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      background: rgba(0, 229, 255, 0.05);
+    }
+
+    /* ============================================================
+       SLIDE 1 — HERO
+       ============================================================ */
+    .hero { text-align: center; }
+
+    .hero__badge {
+      margin-bottom: 32px;
+    }
+
+    .hero__title {
+      font-size: clamp(2.4rem, 6vw, 4.8rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+    }
+
+    .hero__title .gradient-text {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero__subtitle {
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 auto 48px;
+      line-height: 1.7;
+      font-weight: 400;
+    }
+
+    .hero__actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 64px;
+    }
+
+    /* phone glow animation */
+    .hero__visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 24px;
+    }
+
+    .phone-glow {
+      width: 120px; height: 120px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phone-glow__ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid var(--accent-cyan);
+      opacity: 0;
+      animation: pulseRing 3s ease-out infinite;
+    }
+
+    .phone-glow__ring:nth-child(2) { animation-delay: 0.8s; }
+    .phone-glow__ring:nth-child(3) { animation-delay: 1.6s; }
+
+    @keyframes pulseRing {
+      0%   { transform: scale(0.7); opacity: 0.6; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    .phone-glow__icon {
+      width: 56px; height: 56px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .phone-glow__icon svg {
+      width: 100%; height: 100%;
+      filter: drop-shadow(0 0 20px var(--accent-cyan));
+    }
+
+    /* ============================================================
+       SLIDE 2 — ARCHITECTURE
+       ============================================================ */
+    .arch__header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .section-desc {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* latency comparison */
+    .latency-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+
+    .latency-card {
+      padding: 32px;
+      text-align: center;
+      border-radius: var(--radius-lg);
+    }
+
+    .latency-card__label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+
+    .latency-card__value {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .latency-card__value--slow { color: #ef4444; }
+
+    .latency-card__value--fast {
+      background: var(--gradient-emerald);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .latency-card__sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* tech stack badges */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .tech-badge {
+      padding: 20px 24px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: var(--transition-base);
+    }
+
+    .tech-badge:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 229, 255, 0.25);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .tech-badge__icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 20px;
+    }
+
+    .tech-badge__icon--twilio   { background: rgba(0, 229, 255, 0.12); color: var(--accent-cyan); }
+    .tech-badge__icon--deepgram { background: rgba(16, 185, 129, 0.12); color: var(--accent-emerald); }
+    .tech-badge__icon--openai   { background: rgba(168, 85, 247, 0.12); color: var(--accent-purple); }
+    .tech-badge__icon--cartesia { background: rgba(236, 72, 153, 0.12); color: var(--accent-pink); }
+
+    .tech-badge__info { display: flex; flex-direction: column; gap: 2px; }
+
+    .tech-badge__name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tech-badge__desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ============================================================
+       SLIDE 3 — FEATURES
+       ============================================================ */
+    .features__header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      padding: 40px 32px;
+      border-radius: var(--radius-lg);
+      transition: var(--transition-base);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-card:nth-child(1)::before { background: var(--gradient-primary); }
+    .feature-card:nth-child(2)::before { background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); }
+    .feature-card:nth-child(3)::before { background: var(--gradient-emerald); }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+    }
+
+    .feature-card__icon {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      font-size: 24px;
+    }
+
+    .feature-card__icon--cyan    { background: rgba(0, 229, 255, 0.1); color: var(--accent-cyan); }
+    .feature-card__icon--purple  { background: rgba(168, 85, 247, 0.1); color: var(--accent-purple); }
+    .feature-card__icon--emerald { background: rgba(16, 185, 129, 0.1); color: var(--accent-emerald); }
+
+    .feature-card__title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .feature-card__desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* ============================================================
+       SLIDE 4 — OMNICHANNEL
+       ============================================================ */
+    .omni__header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .omni-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+
+    .omni-step {
+      padding: 36px 28px;
+      border-radius: var(--radius-lg);
+      text-align: center;
+      max-width: 260px;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .omni-step__icon {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 28px;
+    }
+
+    .omni-step__icon--call    { background: rgba(0, 229, 255, 0.1); color: var(--accent-cyan); }
+    .omni-step__icon--ai      { background: rgba(168, 85, 247, 0.1); color: var(--accent-purple); }
+    .omni-step__icon--wa      { background: rgba(16, 185, 129, 0.1); color: var(--accent-emerald); }
+
+    .omni-step__title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .omni-step__desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .omni-arrow {
+      font-size: 28px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      padding: 0 8px;
+    }
+
+    .omni-summary {
+      text-align: center;
+      margin-top: 48px;
+      padding: 32px 40px;
+      border-radius: var(--radius-lg);
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .omni-summary p {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .omni-summary strong {
+      color: var(--accent-emerald);
+    }
+
+    /* ============================================================
+       SLIDE 5 — CTA
+       ============================================================ */
+    .cta { text-align: center; }
+
+    .cta__title {
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+
+    .cta__subtitle {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--text-secondary);
+      max-width: 560px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+    }
+
+    .cta__btn {
+      font-size: 17px;
+      padding: 18px 48px;
+    }
+
+    .cta__footer {
+      margin-top: 56px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .cta__footer .dot {
+      display: inline-block;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      vertical-align: middle;
+      margin: 0 12px;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 768px) {
+      .slide { padding: 80px 20px; }
+      .nav-dots { right: 12px; gap: 10px; }
+      .nav-dot { width: 8px; height: 8px; }
+      .nav-dot::before { display: none; }
+
+      .latency-compare { grid-template-columns: 1fr; }
+      .tech-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+
+      .omni-flow { flex-direction: column; gap: 4px; }
+      .omni-arrow { transform: rotate(90deg); }
+      .omni-step { max-width: 100%; }
+
+      .hero__actions { flex-direction: column; align-items: center; }
+      .btn { width: 100%; max-width: 320px; justify-content: center; }
+    }
+
+    @media (max-width: 480px) {
+      .slide { padding: 60px 16px; }
+      .latency-card { padding: 24px 16px; }
+      .feature-card { padding: 28px 20px; }
+      .omni-summary { padding: 24px 20px; }
+    }
+
+    /* ============================================================
+       SHIMMER EFFECT ON CTA BUTTON
+       ============================================================ */
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .btn--shimmer {
+      background-size: 200% auto;
+      background-image: linear-gradient(
+        90deg,
+        #00e5ff 0%,
+        #a855f7 30%,
+        #00e5ff 50%,
+        #a855f7 80%,
+        #00e5ff 100%
+      );
+      animation: shimmer 4s linear infinite;
+    }
+
+    /* ============================================================
+       COUNTER ANIMATION HELPERS
+       ============================================================ */
+    .counter-wrap {
+      display: inline-block;
+      min-width: 3ch;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ambient background orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--cyan"></div>
+    <div class="ambient-orb ambient-orb--purple"></div>
+    <div class="ambient-orb ambient-orb--emerald"></div>
+  </div>
+
+  <!-- nav dots -->
+  <nav class="nav-dots" aria-label="Slide navigation">
+    <button class="nav-dot active" data-slide="0" data-label="Hero" aria-label="Go to Hero"></button>
+    <button class="nav-dot" data-slide="1" data-label="Architecture" aria-label="Go to Architecture"></button>
+    <button class="nav-dot" data-slide="2" data-label="Features" aria-label="Go to Features"></button>
+    <button class="nav-dot" data-slide="3" data-label="Omnichannel" aria-label="Go to Omnichannel"></button>
+    <button class="nav-dot" data-slide="4" data-label="Let's Talk" aria-label="Go to CTA"></button>
+  </nav>
+
+  <!-- ==========================================================
+       SLIDE 1 — HERO
+       ========================================================== -->
+  <section class="slide" id="slide-0">
+    <div class="slide__inner hero">
+      <div class="reveal">
+        <div class="hero__badge">
+          <span class="badge badge--cyan">🚀 AI-Powered Clinic Receptionist</span>
+        </div>
+      </div>
+
+      <h1 class="hero__title reveal reveal-delay-1">
+        Stop Losing Patients<br/>to <span class="gradient-text">Missed Calls.</span>
+      </h1>
+
+      <p class="hero__subtitle reveal reveal-delay-2">
+        Meet <strong>Juni AI</strong> — the ultra-fast, multilingual Voice &amp; WhatsApp Receptionist
+        that answers your clinic's phone <strong>24/7</strong>.
+      </p>
+
+      <div class="hero__actions reveal reveal-delay-3">
+        <a href="#slide-4" class="btn btn--primary">See It in Action</a>
+        <a href="#slide-1" class="btn btn--outline">How It Works →</a>
+      </div>
+
+      <div class="hero__visual reveal reveal-delay-4">
+        <div class="phone-glow">
+          <div class="phone-glow__ring"></div>
+          <div class="phone-glow__ring"></div>
+          <div class="phone-glow__ring"></div>
+          <div class="phone-glow__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-cyan)">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       SLIDE 2 — ARCHITECTURE
+       ========================================================== -->
+  <section class="slide" id="slide-1">
+    <div class="slide__inner">
+      <div class="arch__header">
+        <p class="section-label reveal">Architecture</p>
+        <h2 class="section-title reveal reveal-delay-1">
+          Why We're <span class="gradient-text">Different</span>
+        </h2>
+        <p class="section-desc reveal reveal-delay-2">
+          Most AI voice bots feel painfully robotic. Ours feels like talking to a&nbsp;real&nbsp;human.
+        </p>
+      </div>
+
+      <!-- Latency comparison -->
+      <div class="latency-compare">
+        <div class="latency-card glass reveal reveal-delay-2">
+          <p class="latency-card__label">Other Voice Bots</p>
+          <p class="latency-card__value latency-card__value--slow">
+            <span class="counter-wrap" data-target="10" data-suffix="s">0s</span>
+          </p>
+          <p class="latency-card__sub">Average response latency</p>
+        </div>
+        <div class="latency-card glass reveal reveal-delay-3">
+          <p class="latency-card__label">Juni AI</p>
+          <p class="latency-card__value latency-card__value--fast">
+            <span class="counter-wrap" data-target="1.5" data-suffix="s" data-decimals="1">0s</span>
+          </p>
+          <p class="latency-card__sub">End-to-end response latency</p>
+        </div>
+      </div>
+
+      <!-- Tech Stack -->
+      <div class="tech-grid">
+        <div class="tech-badge glass reveal reveal-delay-2">
+          <div class="tech-badge__icon tech-badge__icon--twilio">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <div class="tech-badge__info">
+            <span class="tech-badge__name">Twilio WebSocket API</span>
+            <span class="tech-badge__desc">Raw audio streaming over WebSocket</span>
+          </div>
+        </div>
+
+        <div class="tech-badge glass reveal reveal-delay-3">
+          <div class="tech-badge__icon tech-badge__icon--deepgram">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </div>
+          <div class="tech-badge__info">
+            <span class="tech-badge__name">Deepgram Nova-2</span>
+            <span class="tech-badge__desc">Lightning-fast Hinglish/English STT</span>
+          </div>
+        </div>
+
+        <div class="tech-badge glass reveal reveal-delay-4">
+          <div class="tech-badge__icon tech-badge__icon--openai">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </div>
+          <div class="tech-badge__info">
+            <span class="tech-badge__name">OpenAI GPT-4o-mini</span>
+            <span class="tech-badge__desc">Real-time conversational brain</span>
+          </div>
+        </div>
+
+        <div class="tech-badge glass reveal reveal-delay-5">
+          <div class="tech-badge__icon tech-badge__icon--cartesia">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </div>
+          <div class="tech-badge__info">
+            <span class="tech-badge__name">Cartesia Sonic</span>
+            <span class="tech-badge__desc">Ultra-realistic, low-latency TTS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       SLIDE 3 — FEATURES
+       ========================================================== -->
+  <section class="slide" id="slide-2">
+    <div class="slide__inner">
+      <div class="features__header">
+        <p class="section-label reveal">Key Features</p>
+        <h2 class="section-title reveal reveal-delay-1">
+          Built for <span class="gradient-text">Real Clinics</span>
+        </h2>
+        <p class="section-desc reveal reveal-delay-2">
+          Every millisecond matters. Every word matters. Every appointment matters.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <!-- Feature 1 -->
+        <div class="feature-card glass reveal reveal-delay-2">
+          <div class="feature-card__icon feature-card__icon--cyan">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3 class="feature-card__title">Zero Perceived Latency</h3>
+          <p class="feature-card__desc">
+            Proprietary masking technology fills the gap with natural filler words, making every
+            conversation feel <strong>100% human</strong>. No awkward silence, ever.
+          </p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="feature-card glass reveal reveal-delay-3">
+          <div class="feature-card__icon feature-card__icon--purple">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <h3 class="feature-card__title">Code-Switching</h3>
+          <p class="feature-card__desc">
+            Seamlessly understands and speaks a fluid mix of <strong>Hindi &amp; English</strong>.
+            Patients speak naturally — Juni adapts instantly.
+          </p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="feature-card glass reveal reveal-delay-4">
+          <div class="feature-card__icon feature-card__icon--emerald">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>
+          </div>
+          <h3 class="feature-card__title">Smart Calendar</h3>
+          <p class="feature-card__desc">
+            Instantly checks real-time availability and <strong>books slots dynamically</strong>.
+            No more double bookings. No more human error.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       SLIDE 4 — OMNICHANNEL HANDOFF
+       ========================================================== -->
+  <section class="slide" id="slide-3">
+    <div class="slide__inner">
+      <div class="omni__header">
+        <p class="section-label reveal">The Magic Trick</p>
+        <h2 class="section-title reveal reveal-delay-1">
+          Omnichannel <span class="gradient-text">Handoff</span>
+        </h2>
+        <p class="section-desc reveal reveal-delay-2">
+          The conversation doesn't end when the call hangs up.
+        </p>
+      </div>
+
+      <div class="omni-flow reveal reveal-delay-3">
+        <!-- Step 1 -->
+        <div class="omni-step glass">
+          <div class="omni-step__icon omni-step__icon--call">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <h4 class="omni-step__title">Patient Calls</h4>
+          <p class="omni-step__desc">Juni AI picks up in &lt;1 ring, no hold music.</p>
+        </div>
+
+        <span class="omni-arrow" aria-hidden="true">→</span>
+
+        <!-- Step 2 -->
+        <div class="omni-step glass">
+          <div class="omni-step__icon omni-step__icon--ai">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </div>
+          <h4 class="omni-step__title">AI Books Slot</h4>
+          <p class="omni-step__desc">Real-time availability check &amp; confirmation.</p>
+        </div>
+
+        <span class="omni-arrow" aria-hidden="true">→</span>
+
+        <!-- Step 3 -->
+        <div class="omni-step glass">
+          <div class="omni-step__icon omni-step__icon--wa">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h4 class="omni-step__title">WhatsApp Sent</h4>
+          <p class="omni-step__desc">Instant booking receipt via WhatsApp Business API.</p>
+        </div>
+      </div>
+
+      <div class="omni-summary glass reveal reveal-delay-4">
+        <p>The moment the phone call ends, Juni AI <strong>automatically fires a WhatsApp Business API message</strong> to the patient with their confirmed booking details — date, time, doctor, and clinic address. Zero manual work.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       SLIDE 5 — CTA
+       ========================================================== -->
+  <section class="slide" id="slide-4">
+    <div class="slide__inner cta">
+      <div class="reveal">
+        <span class="badge badge--purple" style="margin-bottom:32px; display:inline-flex;">✨ Live Demo Available</span>
+      </div>
+
+      <h2 class="cta__title reveal reveal-delay-1">
+        Don't take my word for it.<br/><span class="gradient-text">Interview her yourself.</span>
+      </h2>
+
+      <p class="cta__subtitle reveal reveal-delay-2">
+        Message me on Upwork for a live Twilio dial-in number to hear Juni AI in action.
+      </p>
+
+      <div class="reveal reveal-delay-3">
+        <a href="#" class="btn btn--primary btn--shimmer cta__btn" id="cta-button">
+          Let's Build Yours
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+
+      <div class="cta__footer reveal reveal-delay-4">
+        <span>Built by Ayush</span>
+        <span class="dot"></span>
+        <span>Voice AI · WhatsApp API · Full Stack</span>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* ==============================================================
+       SCROLL-REVEAL OBSERVER
+       ============================================================== */
+    const revealEls = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    /* ==============================================================
+       NAV DOTS — ACTIVE STATE
+       ============================================================== */
+    const slides = document.querySelectorAll('.slide');
+    const dots   = document.querySelectorAll('.nav-dot');
+
+    const slideObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const idx = [...slides].indexOf(entry.target);
+          dots.forEach(d => d.classList.remove('active'));
+          dots[idx]?.classList.add('active');
+        }
+      });
+    }, { threshold: 0.45 });
+
+    slides.forEach(s => slideObserver.observe(s));
+
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        const idx = dot.getAttribute('data-slide');
+        document.getElementById(`slide-${idx}`).scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    /* ==============================================================
+       COUNTER ANIMATION
+       ============================================================== */
+    const counters = document.querySelectorAll('.counter-wrap');
+    let countersAnimated = false;
+
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !countersAnimated) {
+          countersAnimated = true;
+          counters.forEach(el => animateCounter(el));
+        }
+      });
+    }, { threshold: 0.5 });
+
+    counters.forEach(c => counterObserver.observe(c));
+
+    function animateCounter(el) {
+      const target   = parseFloat(el.dataset.target);
+      const suffix   = el.dataset.suffix || '';
+      const decimals = parseInt(el.dataset.decimals) || 0;
+      const duration = 1600;
+      const start    = performance.now();
+
+      function tick(now) {
+        const elapsed  = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased    = 1 - Math.pow(1 - progress, 3);      // ease-out cubic
+        const current  = (eased * target).toFixed(decimals);
+        el.textContent = current + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    /* ==============================================================
+       SMOOTH ANCHOR SCROLL (for hero buttons)
+       ============================================================== */
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  </script>
+
+</body>
+</html>
